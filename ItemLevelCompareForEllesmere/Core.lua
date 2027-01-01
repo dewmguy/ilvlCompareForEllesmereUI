@@ -5,7 +5,6 @@ if not EUI or not EUI.IS_FOREVER then return end
 local defaults = {
     enabled = true,
     showComparisonTooltip = true,
-    showEquivalentLevel = true,
     showTooltipItemLevel = true,
 }
 
@@ -57,6 +56,9 @@ loader:SetScript("OnEvent", function(self, event, name)
     if name ~= ADDON_NAME then return end
     self:UnregisterEvent("ADDON_LOADED")
     local db = Settings()
+    -- The original player-average comparison offered a level estimate.
+    -- No equivalent level exists for an equipment ceiling.
+    db.showEquivalentLevel = nil
     if db.showTooltipItemLevel == nil then
         local old = _G.EllesmereUICustomTweaksDB
         if type(old) == "table" and type(old.showTooltipItemLevel) == "boolean" then

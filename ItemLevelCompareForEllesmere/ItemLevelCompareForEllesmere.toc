@@ -2,9 +2,9 @@
 ## Title: Item Level Compare for Ellesmere
 ## Category: |cff0cd29fEllesmere|rUI
 ## Group: EllesmereUI
-## Notes: Compare your equipped item level with your class and level on the Forever character sheet.
+## Notes: Compare your equipped item level with an estimated equipment ceiling and inspect the gear behind it.
 ## Author: Jeremy Tilden
-## Version: 1.0.0
+## Version: 1.1.0
 ## Dependencies: EllesmereUI
 ## OptionalDeps: EllesmereUIBlizzardSkin, EllesmereUICustomTweaks
 ## SavedVariables: ItemLevelCompareForEllesmereDB

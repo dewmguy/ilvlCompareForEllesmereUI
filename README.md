@@ -1,44 +1,51 @@
 # Item Level Compare for Ellesmere
 
-A WoW Forever plugin that colors the equipped item level on your EllesmereUI character sheet. Hover over the number to compare your gear with other players of your class and level.
+A WoW Forever plugin that colors the equipped item level on your EllesmereUI character sheet. Hover over the number to see an **estimated equipment ceiling** for your level, class and race, plus the difference in item levels. The number itself comes directly from the game.
 
-For example, a level 51 Paladin with **49.00** equipped sees a blue number. The class average in the included snapshot is **46.0**, so the difference is **+3.00**. The same 49.00 falls between the Paladin averages at levels 54 and 55. The character sheet always shows the original equipped value.
+For example, a level 51 Human Paladin wearing **49.00** sees an estimated ceiling of **55.75** and a gap of **6.75**. Open **Ceiling Gear** to inspect the items used to get that number.
 
 ## Installation
 
 1. Install or update **EllesmereUI**. For the character sheet, enable **Blizzard Skins+** and its **Show Average Item Level** setting.
 2. Download the [main branch](https://github.com/dewmguy/ilvlCompareForEllesmereUI/archive/refs/heads/main.zip). Copy only `ItemLevelCompareForEllesmere` into `World of Warcraft\_forever_\Interface\AddOns\`. The folder should contain `ItemLevelCompareForEllesmere.toc` directly.
-3. Restart WoW after installing the new folder. Enable **Item Level Compare for Ellesmere** in the AddOns list.
-4. Open **EllesmereUI → Item Level Compare → Character Sheet**. The preview shows your equipped value, reference and difference even when sheet coloring is off.
+3. Restart WoW for a new installation. Enable **Item Level Compare for Ellesmere** in the AddOns list. An update from 1.0.0 only needs `/reload`.
+4. Open **EllesmereUI → Item Level Compare → Character Sheet**. The **Character Sheet** tab shows a live preview and the **Ceiling Gear** tab lists the reference set with item levels and sources.
 
 ## Settings
 
 | Setting | Effect |
 | --- | --- |
-| Color Item Level | Tint the existing character-sheet number. Turning this off restores the original color and hover text. |
-| Show Comparison Tooltip | Show the class reference, signed difference and data date on hover. |
-| Show Equivalent Level | Include the nearby character level or range with a similar class average, where the data supports one. |
-| Show Item Level | Append an item-level row to weapon and armor tooltips, independently of character-sheet coloring. EllesmereUI's own item-level tooltip setting takes priority. |
+| Color Item Level | Tint the existing number. Turning this off restores the native color and hover text. |
+| Show Comparison Tooltip | Show your equipped value, level, class, estimated ceiling and difference on hover. |
+| Show Item Level | Add an item-level row to weapon and armor tooltips independently of the sheet. EllesmereUI's own item-level row takes priority. |
 
-The last setting moved from [Custom Tweaks](https://github.com/dewmguy/CustomTweaksForEllesmereUI) in Custom Tweaks 1.37.3. If Custom Tweaks is enabled on first load, the plugin copies the previous preference. The addons work independently after migration. Settings are saved in `ItemLevelCompareForEllesmereDB`.
+The item tooltip preference is imported once from [Custom Tweaks](https://github.com/dewmguy/CustomTweaksForEllesmereUI) when available. Both addons work independently. Version 1.1.0 retires player averages and equivalent character levels. Settings are stored in `ItemLevelCompareForEllesmereDB`.
 
-## Reading the colors
+## Reading the color
 
-For **levels 10–59**, the comparison uses the same class at the same character level. Colors blend between the following points and stop at gray and orange.
+The color blends smoothly between these points. The percentages describe how close the equipped value is to the reference set. There is no player ranking or added gear score.
 
-| Difference in item levels | −6 | −3 | 0 | +3 | +6 | +9 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Color | Gray | White | Green | Blue | Purple | Orange |
+| Gray | White | Green | Blue | Purple | Orange |
+| --- | --- | --- | --- | --- | --- |
+| 50% or less | 65% | 80% | 90% | 95% | 100% or more |
 
-These color intervals are a visual convention. The difference measures item level only. Stats, talents, enchants and the usefulness of a piece for your role can all affect which gear you should wear.
+The color thresholds are display choices. Players can exceed the estimate. The tooltip then shows **above estimate**. Below level 10, or without a usable equipped value or supported reference set, the character sheet keeps its native appearance.
 
-At **level 60**, green marks the class median. Purple and orange mark the published thresholds for the top 25% and 10% respectively. Blue is halfway from the median to the top 25% threshold. White and gray remain three and six points below the reference. The tooltip shows both upper thresholds.
+## How the ceiling works
 
-Below level 10, or when the client cannot supply a usable equipped value, the sheet keeps its original appearance. The equivalent-level estimate never extrapolates outside the leveling data or into level 60.
+The plugin includes one reference set for each supported class and race at levels 10–60. The build tool finds the highest combined item level in a filtered catalog. It considers tradeable crafts, common and uncommon world drops, quest rewards, dungeon loot and, at 60, boss drops from [the three currently included raids](https://worldofwarcraft.blizzard.com/en-us/news/24303009).
 
-## Reference data
+- Class and armor proficiencies, level requirements, quest prerequisites, faction and race restrictions limit eligibility where the sources provide them.
+- Quest rewards wait until both the quest's rated level and its minimum level. The search takes one reward per quest and respects recorded exclusive branches. It can choose a lower item in one slot to unlock a better total across several slots.
+- Rings, trinkets and one-handed weapons use distinct items. The calculation counts 16 slots, scores missing pieces as zero and counts a two-handed weapon twice. It excludes the shirt, tabard and ranged or relic slot. This model reproduces the two tested character-sheet examples. Other weapon configurations may differ in the client.
+- The leveling rules aim to keep out exceptional twink gear. For example, a dungeon boss can be at most two levels above the player until level 60. Vendor-only gear, profession-locked crafts, ranked PvP, special events and known reputation requirements are excluded.
 
-- **Leveling** uses the [Classic Armory Forever census](https://classicarmory.gg/forever/census?class=paladin&day=20261231) for December 31, 2026, across US and EU rulesets. The nine class curves are approximate readings of the chart rounded to tenths.
-- **Level 60** uses [Classic Armory's item-level distribution](https://classicarmory.gg/forever/item-level), consulted January 1, 2027.
+The result estimates item level, regardless of stats or role. The model assumes access to other crafters, groups and trading, and at level 60 to raids. It cannot see past quest choices, individual unlocks, the cost of acquiring a piece or every restriction in the game. Incomplete source data can make the estimate too high or too low.
 
-The plugin reads the equipped average from the game and compares it with the bundled [reference table](ItemLevelCompareForEllesmere/Reference.lua). The sample reflects characters observed by Classic Armory. Its treatment of equipment slots may differ from the client's. Benchmarks stay fixed until the table is updated. The plugin makes no network requests and collects no player records.
+## Data and maintenance
+
+The [bundled reference](ItemLevelCompareForEllesmere/Reference.lua) is a January 1, 2027 snapshot for Forever build 1.60.1.71619. The addon runs entirely offline and does not need QuestieDB, Custom Tweaks or a player census. Item links and icons use the game client.
+
+The [offline generator and tests](tools/README.md) document how to rebuild the tables and the precise filters. Equipment and NPC facts were selected from [EverlookDB](https://everlookdb.com/data.html) and [WoW Forever KB](https://github.com/gBlaku/wow-forever-kb). Quest restrictions use [QuestieDB](https://github.com/Questie/QuestieDB). Game content belongs to Blizzard Entertainment.
+
+Data credits include [ForeverDB.net](https://foreverdb.net), its players, [EG Link by Efficient Games](https://efficient.games) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and [CMaNGOS classic-db](https://github.com/cmangos/classic-db). See [EverlookDB's credits and licenses](https://everlookdb.com/credits.html) for the underlying data sources. The generator filters, combines and summarizes the inputs into equipment sets.
