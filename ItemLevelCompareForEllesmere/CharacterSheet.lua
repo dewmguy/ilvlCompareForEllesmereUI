@@ -41,7 +41,7 @@ local function OnEnter(row)
     -- OnLeave and Ellesmere's combat suppression continue to apply.
     if not ns.Get("enabled") or not ns.Get("showComparisonTooltip") then return end
     local result = ns.CurrentComparison()
-    if result then EUI.ShowWidgetTooltip(row, ns.TooltipLines(result)) end
+    if result then EUI.ShowWidgetTooltip(row, ns.TooltipLines(result), { width = 320 }) end
 end
 
 local function WatchSheet(frame, pane)

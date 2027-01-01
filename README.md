@@ -2,7 +2,7 @@
 
 A WoW Forever plugin that colors the equipped item level on your EllesmereUI character sheet. Hover over the number to see an **estimated equipment ceiling** for your level, class and race, plus the difference in item levels. The number itself comes directly from the game.
 
-For example, a level 51 Human Paladin wearing **49.00** sees an estimated ceiling of **55.75** and a gap of **6.75**. Open **Ceiling Gear** to inspect the items used to get that number.
+For example, a level 51 Human Paladin wearing **49.00** sees an estimated ceiling of **55.75** and **6.75 ilvl below estimated level ceiling**. Open **Ceiling Gear** to inspect the items used to get that number.
 
 ## Installation
 
@@ -29,7 +29,7 @@ The color blends smoothly between these points. The percentages describe how clo
 | --- | --- | --- | --- | --- | --- |
 | 50% or less | 65% | 80% | 90% | 95% | 100% or more |
 
-The color thresholds are display choices. Players can exceed the estimate. The tooltip then shows **above estimate**. Below level 10, or without a usable equipped value or supported reference set, the character sheet keeps its native appearance.
+The color thresholds are display choices. Players can exceed the estimate. The tooltip then shows how many item levels they are above the estimated level ceiling. Below level 10, or without a usable equipped value or supported reference set, the character sheet keeps its native appearance.
 
 ## How the ceiling works
 

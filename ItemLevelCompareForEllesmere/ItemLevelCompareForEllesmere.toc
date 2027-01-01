@@ -4,7 +4,7 @@
 ## Group: EllesmereUI
 ## Notes: Compare your equipped item level with an estimated equipment ceiling and inspect the gear behind it.
 ## Author: Jeremy Tilden
-## Version: 1.1.0
+## Version: 1.1.1
 ## Dependencies: EllesmereUI
 ## OptionalDeps: EllesmereUIBlizzardSkin, EllesmereUICustomTweaks
 ## SavedVariables: ItemLevelCompareForEllesmereDB

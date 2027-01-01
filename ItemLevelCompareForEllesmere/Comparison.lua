@@ -95,8 +95,9 @@ end
 function ns.TooltipLines(result)
     local function Byte(value) return math.floor(value * 255 + 0.5) end
     local tint = string.format("|cff%02x%02x%02x", Byte(result.r), Byte(result.g), Byte(result.b))
-    local gap = result.delta == 0 and "At estimated ceiling" or
-        string.format("%.2f %s", math.abs(result.delta), result.delta < 0 and "below ceiling" or "above estimate")
+    local gap = result.delta == 0 and "At estimated level ceiling" or
+        string.format("%.2f ilvl %s estimated level ceiling", math.abs(result.delta),
+            result.delta < 0 and "below" or "above")
     return table.concat({
         string.format("Equipped Item Level   %s%.2f|r", tint, result.equipped),
         string.format("Level %d %s", result.level, result.className),
