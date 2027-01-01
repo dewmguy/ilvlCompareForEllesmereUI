@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: Item Level Compare for Ellesmere
+## Category: |cff0cd29fEllesmere|rUI
+## Group: EllesmereUI
+## Notes: Compare your equipped item level with your class and level on the Forever character sheet.
+## Author: Jeremy Tilden
+## Version: 1.0.0
+## Dependencies: EllesmereUI
+## OptionalDeps: EllesmereUIBlizzardSkin, EllesmereUICustomTweaks
+## SavedVariables: ItemLevelCompareForEllesmereDB
+## IconTexture: Interface\AddOns\EllesmereUI\media\eg-logo.tga
+
+Reference.lua
+Comparison.lua
+Core.lua
+ItemTooltip.lua
+CharacterSheet.lua
+Options.lua
