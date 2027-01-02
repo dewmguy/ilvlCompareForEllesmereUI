@@ -5,6 +5,7 @@ if not EUI or not EUI.IS_FOREVER then return end
 local defaults = {
     enabled = true,
     showComparisonTooltip = true,
+    showClassAverage = true,
     showTooltipItemLevel = true,
 }
 

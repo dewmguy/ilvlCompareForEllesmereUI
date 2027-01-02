@@ -72,14 +72,27 @@ function ns.RefreshPreview()
     end
 
     preview.message:Hide()
-    preview.equipped:SetFormattedText("%.2f", result.equipped)
-    preview.equipped:SetTextColor(result.r, result.g, result.b)
-    preview.reference:SetFormattedText("%.2f", result.reference)
-    preview.delta:SetText(string.format("%+.2f", result.delta))
-    preview.delta:SetTextColor(result.r, result.g, result.b)
-    preview.label:SetText(result.label)
-    preview.source:SetFormattedText("Level %d %s    •    See Ceiling Gear for the items used in this estimate.",
-        result.level, result.className)
+    local function Column(index, text, label, r, g, b)
+        local value = preview.numbers[index]
+        value:SetText(text)
+        value:SetTextColor(r, g, b)
+        preview.labels[index]:SetText(label)
+    end
+    local equipped = string.format("%.2f", result.equipped)
+    local ceiling = string.format("%.2f", result.reference)
+    if result.average then
+        Column(1, string.format("%.1f", result.average), "Class average", 0.12, 1, 0)
+        Column(2, equipped, "Equipped item level", result.r, result.g, result.b)
+        Column(3, ceiling, "Estimated ceiling", 1, 0.5, 0)
+        preview.source:SetFormattedText("Level %d %s    •    Class average from Classic Armory, US and EU    •    %s",
+            result.level, result.className, ns.CensusDate)
+    else
+        Column(1, equipped, "Equipped item level", result.r, result.g, result.b)
+        Column(2, ceiling, "Estimated ceiling", 1, 1, 1)
+        Column(3, string.format("%+.2f", result.delta), result.label, result.r, result.g, result.b)
+        preview.source:SetFormattedText("Level %d %s    •    See Ceiling Gear for the items used in this estimate.",
+            result.level, result.className)
+    end
     preview.values:Show()
 end
 
@@ -98,12 +111,9 @@ local function BuildPreview(row)
     local values = CreateFrame("Frame", nil, frame)
     values:SetAllPoints()
     frame.values = values
-    frame.equipped = Text(values, -offset, 21, 24)
-    frame.reference = Text(values, 0, 21, 24)
-    frame.delta = Text(values, offset, 21, 24)
-    Text(values, -offset, -5, 14, "Equipped item level")
-    Text(values, 0, -5, 14, "Estimated ceiling")
-    frame.label = Text(values, offset, -5, 14)
+    frame.numbers, frame.labels = {}, {}
+    for i = 1, 3 do frame.numbers[i] = Text(values, (i - 2) * offset, 21, 24) end
+    for i = 1, 3 do frame.labels[i] = Text(values, (i - 2) * offset, -5, 14) end
     frame.message = Text(frame, 0, 10, 15)
     frame.source = Text(values, 0, -32, 12)
     frame.source:SetTextColor(0.7, 0.7, 0.7)
@@ -216,10 +226,15 @@ local function BuildPage(page, parent, y)
     y = y - h
     row, h = W:DualRow(parent, y,
         Toggle("enabled", "Color Item Level",
-            "Enable Show Average Item Level in Blizzard Skins+ to see this on your sheet. Colors blend from gray at 50% of the estimate through white (65%), green (80%), blue (90%) and purple (95%) to orange at 100%."),
+            "Enable Show Average Item Level in Blizzard Skins+ to see this on your sheet. Green marks your class average when enabled, otherwise 80% of the ceiling. Orange marks the estimated ceiling."),
         Toggle("showComparisonTooltip", "Show Comparison Tooltip",
-            "Hover over your equipped item level to see the estimated ceiling and the difference in item levels.",
+            "Hover over your equipped item level to see how far above or below each reference you are.",
             function() return not ns.Get("enabled") end, "Enable Color Item Level first."))
+    y = y - h
+    row, h = W:DualRow(parent, y,
+        Toggle("showClassAverage", "Show Class Average",
+            "Compare against players of the same class and level. Green marks the average. Higher values blend through blue and purple toward orange. Lower values blend toward white and gray. Turn off for the ceiling-only view."),
+        EUI.BlankRowCfg())
     y = y - h
 
     row, h = W:SectionHeader(parent, "ITEM TOOLTIPS", y)
@@ -238,7 +253,7 @@ EUI.RegisterPlugin(ADDON_NAME, {
     modules = {{
         key = "CharacterSheet",
         title = "Character Sheet",
-        description = "Compare your equipped item level with an estimated equipment ceiling for your character.",
+        description = "Compare your equipped item level with your class average and estimated equipment ceiling.",
         pages = { "Character Sheet", GEAR_PAGE },
         buildPage = BuildPage,
         onPageCacheRestore = ns.RefreshPreview,

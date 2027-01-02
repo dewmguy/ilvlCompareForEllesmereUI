@@ -8,25 +8,39 @@ local raceIDs = {
     Tauren = 6, Gnome = 7, Troll = 8,
 }
 
--- The colors are visual guideposts for the fraction of the ceiling
--- reached. They do not change what the item-level number measures.
+-- The original ceiling-only color stops remain available when the class
+-- average is turned off, missing or unsuitable as a lower reference.
 local colors = {
-    { 0.50, 0.62, 0.62, 0.62 },
-    { 0.65, 1.00, 1.00, 1.00 },
-    { 0.80, 0.12, 1.00, 0.00 },
-    { 0.90, 0.00, 0.44, 0.87 },
-    { 0.95, 0.64, 0.21, 0.93 },
-    { 1.00, 1.00, 0.50, 0.00 },
+    { 0.62, 0.62, 0.62 },
+    { 1.00, 1.00, 1.00 },
+    { 0.12, 1.00, 0.00 },
+    { 0.00, 0.44, 0.87 },
+    { 0.64, 0.21, 0.93 },
+    { 1.00, 0.50, 0.00 },
 }
+local ceilingStops = { 0.50, 0.65, 0.80, 0.90, 0.95, 1.00 }
+local averageStops = { 0.60, 0.80, 1.00 }
+local upperStops = { 0, 1/3, 2/3, 1 }
 
-local function Tint(fraction)
+local function Blend(fraction, stops, offset)
     local i = 1
-    while i < #colors - 1 and fraction > colors[i + 1][1] do i = i + 1 end
-    local a, b = colors[i], colors[i + 1]
-    local weight = math.max(0, math.min(1, (fraction - a[1]) / (b[1] - a[1])))
-    return a[2] + weight * (b[2] - a[2]),
-           a[3] + weight * (b[3] - a[3]),
-           a[4] + weight * (b[4] - a[4])
+    while i < #stops - 1 and fraction > stops[i + 1] do i = i + 1 end
+    local a, b = colors[i + offset], colors[i + offset + 1]
+    local weight = math.max(0, math.min(1, (fraction - stops[i]) / (stops[i + 1] - stops[i])))
+    return a[1] + weight * (b[1] - a[1]),
+           a[2] + weight * (b[2] - a[2]),
+           a[3] + weight * (b[3] - a[3])
+end
+
+local function Tint(shown, ceiling, baseline)
+    if not baseline or baseline >= ceiling then
+        return Blend(shown / ceiling, ceilingStops, 0)
+    elseif shown < baseline then
+        return Blend(shown / baseline, averageStops, 0)
+    end
+    -- Progress from green at the observed average to orange at the
+    -- estimated ceiling. Preserve the actual signed gaps outside this range.
+    return Blend((shown - baseline) / (ceiling - baseline), upperStops, 2)
 end
 
 local function Secret(value)
@@ -79,7 +93,15 @@ function ns.Compare(level, class, equipped, race, className)
         items = set.items, details = set.details,
         label = delta > 0 and "Above estimate" or delta < 0 and "Below ceiling" or "At ceiling",
     }
-    result.r, result.g, result.b = Tint(shown / ceiling)
+    local curve = ns.ClassAverages and ns.ClassAverages[class]
+    local average = curve and curve[level - 9]
+    local baseline
+    if type(average) == "number" and average > 0 and ns.Get("showClassAverage") then
+        baseline = Hundredths(average)
+        result.average = average
+        result.averageDelta = (shown - baseline) / 100
+    end
+    result.r, result.g, result.b = Tint(shown, ceiling, baseline)
     return result
 end
 
@@ -98,10 +120,19 @@ function ns.TooltipLines(result)
     local gap = result.delta == 0 and "At estimated level ceiling" or
         string.format("%.2f ilvl %s estimated level ceiling", math.abs(result.delta),
             result.delta < 0 and "below" or "above")
-    return table.concat({
+    local lines = {
         string.format("Equipped Item Level   %s%.2f|r", tint, result.equipped),
         string.format("Level %d %s", result.level, result.className),
-        string.format("Estimated ceiling   %.2f", result.reference),
-        tint .. gap .. "|r",
-    }, "\n")
+    }
+    if result.average then
+        local difference = result.averageDelta
+        local comparison = difference == 0 and "At class average" or
+            string.format("%.2f ilvl %s class average", math.abs(difference),
+                difference < 0 and "below" or "above")
+        lines[#lines + 1] = string.format("Class average   %.1f", result.average)
+        lines[#lines + 1] = tint .. comparison .. "|r"
+    end
+    lines[#lines + 1] = string.format("Estimated ceiling   %.2f", result.reference)
+    lines[#lines + 1] = tint .. gap .. "|r"
+    return table.concat(lines, "\n")
 end

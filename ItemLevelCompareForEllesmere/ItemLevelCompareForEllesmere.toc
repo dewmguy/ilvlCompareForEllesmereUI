@@ -2,15 +2,16 @@
 ## Title: Item Level Compare for Ellesmere
 ## Category: |cff0cd29fEllesmere|rUI
 ## Group: EllesmereUI
-## Notes: Compare your equipped item level with an estimated equipment ceiling and inspect the gear behind it.
+## Notes: Compare your equipped item level with your class average and an estimated equipment ceiling.
 ## Author: Jeremy Tilden
-## Version: 1.1.1
+## Version: 1.2.0
 ## Dependencies: EllesmereUI
 ## OptionalDeps: EllesmereUIBlizzardSkin, EllesmereUICustomTweaks
 ## SavedVariables: ItemLevelCompareForEllesmereDB
 ## IconTexture: Interface\AddOns\EllesmereUI\media\eg-logo.tga
 
 Reference.lua
+ClassAverages.lua
 Comparison.lua
 Core.lua
 ItemTooltip.lua
